@@ -4,8 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="Caro X O - chơi offline và online cùng bạn bè.">
-  <title>CARO X O</title>
+  <meta name="description" content="Caro X O Vô Cực - chơi offline, với máy và online.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>CARO X O · VÔ CỰC</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-192.png">
@@ -16,18 +18,18 @@
     <header class="topbar">
       <div class="brand">
         <div class="brand-mark"><span class="red">X</span><span class="blue">O</span></div>
-        <div class="brand-name">CARO</div>
+        <div class="brand-name">CARO <small class="badge-inf">∞</small></div>
       </div>
       <button id="homeBtn" class="icon-btn hidden" aria-label="Về màn hình chính">⌂</button>
     </header>
 
     <section id="homeScreen" class="screen home-screen">
       <div class="hero-logo" aria-label="Logo X O"><span class="red">X</span><span class="blue">O</span></div>
-      <h1>CARO</h1>
-      <p class="subheading">Chọn cách chơi</p>
+      <h1>CARO VÔ CỰC</h1>
+      <p class="subheading">Bàn cờ mở rộng không giới hạn · Chọn cách chơi</p>
       <div class="menu">
         <button class="menu-btn" data-mode="offline"><span>Chơi offline</span><small>Hai người · cùng điện thoại</small></button>
-        <button class="menu-btn" data-mode="ai"><span>Chơi với máy</span><small>Thử sức với máy tính</small></button>
+        <button class="menu-btn" data-mode="ai"><span>Chơi với máy</span><small>Thử sức với máy tính trên bàn cờ vô cực</small></button>
         <button class="menu-btn" data-mode="online"><span>Chơi online</span><small>Tạo phòng hoặc nhập mã 4 ký tự</small></button>
       </div>
       <p id="installHint" class="hint">Có thể thêm CARO vào màn hình chính điện thoại.</p>
@@ -41,40 +43,65 @@
         <input id="roomInput" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="AB12">
         <button id="joinRoom" class="secondary-btn">Vào phòng</button>
       </div>
-      <p id="onlineStatus" class="status" aria-live="polite">Cần cấu hình Supabase trong phần Hướng dẫn để bật chơi online.</p>
+      <p id="onlineStatus" class="status" aria-live="polite">Nhập Supabase URL & Key khi tạo/vào phòng lần đầu.</p>
       <button id="backHome1" class="text-btn">Quay lại</button>
     </section>
 
     <section id="gameScreen" class="screen game-screen hidden">
       <div class="game-info">
         <div class="turn-card">
-          <span class="turn-caption" id="modeLabel">OFFLINE</span>
+          <span class="turn-caption" id="modeLabel">OFFLINE · ∞</span>
           <div id="turnText" class="turn-text"><span class="red">X</span> đến lượt</div>
         </div>
         <div id="roomBadge" class="room-badge hidden">PHÒNG <b id="roomCode">----</b></div>
       </div>
+
       <div class="board-tools">
-        <span id="gameMessage" class="game-message">X đi trước</span>
+        <span id="gameMessage" class="game-message">X đi trước · Tâm (0, 0)</span>
         <div class="zoom-tools">
-          <button id="zoomOut" aria-label="Thu nhỏ bàn cờ">−</button>
-          <button id="zoomReset" aria-label="Đặt lại zoom">⤢</button>
-          <button id="zoomIn" aria-label="Phóng to bàn cờ">+</button>
+          <button id="centerBtn" title="Về nước đi cuối" aria-label="Về nước đi cuối">◎</button>
         </div>
       </div>
+
       <div id="boardViewport" class="board-viewport">
-        <div id="boardStage" class="board-stage">
-          <div id="board" class="board" role="grid" aria-label="Bàn cờ caro"></div>
+        <canvas id="boardCanvas" aria-label="Bàn cờ caro vô cực"></canvas>
+
+        <!-- Hộp xác nhận khi đối thủ xin hòa (chế độ online) -->
+        <div id="drawRequestBox" class="overlay-card hidden" role="dialog" aria-live="assertive">
+          <div class="overlay-title">Đối thủ xin hòa</div>
+          <p class="overlay-sub">Bạn có đồng ý kết thúc ván với kết quả hòa không?</p>
+          <div class="overlay-actions">
+            <button id="acceptDrawBtn" class="primary-btn">Đồng ý hòa</button>
+            <button id="declineDrawBtn" class="secondary-btn">Từ chối</button>
+          </div>
+        </div>
+
+        <!-- Bảng kết quả Chiến thắng / Thua / Hòa khi kết thúc ván -->
+        <div id="resultModal" class="overlay-card hidden" role="dialog" aria-live="assertive">
+          <div id="resultBadge" class="result-badge">KẾT QUẢ</div>
+          <div id="resultTitle" class="result-title">CHIẾN THẮNG</div>
+          <p id="resultDetail" class="result-detail">5 quân liên tiếp trên bàn cờ vô cực</p>
+          <div class="overlay-actions single">
+            <button id="newMatchBtn" class="primary-btn">Ván mới</button>
+          </div>
         </div>
       </div>
-      <div class="actions">
-        <button id="undoBtn" class="secondary-btn">Đi lại</button>
-        <button id="restartBtn" class="primary-btn">Đánh lại</button>
+
+      <div class="match-controls">
+        <button id="surrenderBtn" class="ghost-action danger">Đầu hàng</button>
+        <button id="drawBtn" class="ghost-action">Xin hòa</button>
+        <button id="undoBtn" class="ghost-action">Đi lại</button>
       </div>
-      <p class="gesture-hint">Chụm / mở hai ngón tay để zoom bàn cờ · Kéo để di chuyển khi đã zoom</p>
+
+      <div class="actions">
+        <button id="restartBtn" class="primary-btn">Ván mới</button>
+      </div>
+
+      <p class="gesture-hint">Chạm để đánh · Kéo để trượt · Chụm/mở 2 ngón để zoom</p>
       <button id="leaveRoom" class="text-btn hidden">Rời phòng</button>
     </section>
 
-    <footer class="footer">X <span class="red">đỏ</span> · O <span class="blue">xanh</span></footer>
+    <footer class="footer">X <span class="red">đỏ</span> · O <span class="blue">xanh</span> · 5 quân liên tiếp thắng</footer>
   </main>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
