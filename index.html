@@ -1,0 +1,947 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>CARO X O · VÔ CỰC</title>
+  <style>
+    *{box-sizing:border-box}
+    :root{--red:#e53935;--blue:#1976d2;--green:#15803d;--ink:#171717;--muted:#777}
+    html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#fff;color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overscroll-behavior:none}
+    body{touch-action:none;user-select:none;-webkit-user-select:none}
+    button,input{font:inherit}
+    button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+    .app{height:100dvh;min-height:100%;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom);max-width:680px;margin:auto}
+    .topbar{height:58px;display:flex;align-items:center;justify-content:space-between;flex:none;border-bottom:1px solid #eee}
+    .brand{display:flex;align-items:center;gap:9px;font-weight:850;letter-spacing:2px}
+    .brand-mark{font-size:22px;font-weight:900;letter-spacing:-5px;margin-right:6px}
+    .brand-name{font-size:15px;display:flex;align-items:center;gap:6px}
+    .badge-inf{font-size:13px;background:#f2f2f2;padding:1px 6px;border-radius:6px;letter-spacing:0;color:#555}
+    .red{color:var(--red)!important}.blue{color:var(--blue)!important}
+    .icon-btn{border:1px solid #ddd;background:#fff;border-radius:12px;width:40px;height:40px;font-size:22px}
+    .screen{flex:1;min-height:0;display:flex;flex-direction:column}
+    .hidden{display:none!important}
+    .home-screen{align-items:center;justify-content:center;padding:20px 0 34px}
+    .hero-logo{font-size:66px;font-weight:900;letter-spacing:-13px;margin-right:13px;line-height:1}
+    h1{font-size:26px;letter-spacing:4px;margin:14px 0 4px}
+    .subheading{color:var(--muted);margin:0 0 25px;font-size:14px}
+    .menu{width:min(100%,390px);display:grid;gap:11px}
+    .menu-btn{background:#fff;border:1px solid #dedede;border-radius:15px;text-align:left;padding:16px 17px;display:flex;flex-direction:column;gap:5px;min-height:72px;color:var(--ink)}
+    .menu-btn:active,.primary-btn:active,.secondary-btn:active,.ghost-action:active{transform:scale(.985)}
+    .menu-btn span{font-weight:750;font-size:16px}.menu-btn small{font-size:12px;color:#777}
+    .narrow{width:min(100%,390px);margin:0 auto;justify-content:center;gap:15px}
+    h2{font-size:24px;margin:0 0 8px}
+    .primary-btn,.secondary-btn{border-radius:12px;min-height:46px;padding:0 18px;font-weight:750}
+    .primary-btn{background:#171717;color:#fff;border:1px solid #171717}
+    .secondary-btn{background:#fff;color:#171717;border:1px solid #ccc}
+    .join-box{display:grid;gap:9px;border:1px solid #e5e5e5;border-radius:14px;padding:15px;margin-top:6px}
+    .join-box label{font-size:13px;color:#666}
+    .join-box input{height:48px;border:1px solid #d5d5d5;border-radius:10px;padding:0 13px;font-size:20px;letter-spacing:5px;text-transform:uppercase;text-align:center;outline:none;user-select:text;-webkit-user-select:text}
+    .join-box input:focus{border-color:#555}
+    .status{font-size:13px;color:#777;line-height:1.5;min-height:38px}
+    .text-btn{border:0;background:transparent;color:#777;padding:8px;font-size:12px}
+    .game-screen{padding:8px 0 6px;gap:7px}
+    .game-info{display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .turn-card{display:flex;flex-direction:column;gap:2px}
+    .turn-caption{font-size:10px;letter-spacing:1.5px;color:#888;font-weight:750}
+    .turn-text{font-size:18px;font-weight:800}
+    .room-badge{font-size:11px;color:#777;background:#f5f5f5;border-radius:9px;padding:8px 11px;letter-spacing:1px}
+    .board-tools{display:flex;justify-content:space-between;align-items:center;min-height:32px;gap:8px}
+    .game-message{font-size:12px;color:#777;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .zoom-tools{display:flex;gap:6px;flex:none}
+    .zoom-tools button{width:32px;height:30px;border:1px solid #ddd;border-radius:8px;background:#fff;font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center}
+    .board-viewport{flex:1;min-height:0;position:relative;overflow:hidden;border:1px solid #e2e2e2;border-radius:12px;background:#fff;touch-action:none}
+    #boardCanvas{display:block;width:100%;height:100%;cursor:pointer}
+    .match-controls{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+    .ghost-action{min-height:38px;border-radius:10px;border:1px solid #ddd;background:#fafafa;color:#222;font-size:12px;font-weight:700;padding:0 10px}
+    .ghost-action.danger{border-color:#fecaca;background:#fff5f5;color:#b91c1c}
+    .ghost-action:disabled{opacity:.45;cursor:not-allowed}
+    .actions{display:grid;grid-template-columns:1fr;gap:8px}
+    .gesture-hint{font-size:10px;color:#aaa;text-align:center;margin:0}
+    .footer{height:22px;flex:none;text-align:center;font-size:10px;color:#aaa;padding-top:5px}
+    .overlay-card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(86%,320px);background:rgba(255,255,255,0.97);backdrop-filter:blur(8px);border:1px solid #e5e5e5;box-shadow:0 14px 34px rgba(0,0,0,0.14);border-radius:18px;padding:20px 18px;text-align:center;z-index:5;display:flex;flex-direction:column;gap:8px}
+    .result-badge{align-self:center;font-size:10px;font-weight:800;letter-spacing:1.5px;padding:4px 10px;border-radius:999px;background:#f3f4f6;color:#4b5563}
+    .result-badge.win{background:#dcfce7;color:var(--green)}
+    .result-badge.lose{background:#fee2e2;color:var(--red)}
+    .result-badge.draw{background:#e0f2fe;color:var(--blue)}
+    .result-title{font-size:24px;font-weight:900;letter-spacing:1px;line-height:1.15}
+    .result-title.win{color:var(--green)}
+    .result-title.lose{color:var(--red)}
+    .result-title.draw{color:var(--blue)}
+    .result-detail{margin:0 0 6px;font-size:13px;color:#666;line-height:1.45}
+    .overlay-title{font-size:18px;font-weight:800}
+    .overlay-sub{margin:0 0 6px;font-size:13px;color:#666}
+    .overlay-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .overlay-actions.single{grid-template-columns:1fr}
+    .toast{position:fixed;left:50%;bottom:calc(25px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#171717;color:#fff;padding:10px 15px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:10;max-width:90%;text-align:center}
+    .toast.show{opacity:1;transform:translate(-50%,0)}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark"><span class="red">X</span><span class="blue">O</span></div>
+        <div class="brand-name">CARO <small class="badge-inf">∞</small></div>
+      </div>
+      <button id="homeBtn" class="icon-btn hidden" aria-label="Về màn hình chính">⌂</button>
+    </header>
+
+    <section id="homeScreen" class="screen home-screen">
+      <div class="hero-logo"><span class="red">X</span><span class="blue">O</span></div>
+      <h1>CARO VÔ CỰC</h1>
+      <p class="subheading">Bàn cờ mở rộng không giới hạn · Chọn cách chơi</p>
+      <div class="menu">
+        <button class="menu-btn" data-mode="offline"><span>Chơi offline</span><small>Hai người · cùng điện thoại</small></button>
+        <button class="menu-btn" data-mode="ai"><span>Chơi với máy</span><small>Thử sức với máy tính trên bàn cờ vô cực</small></button>
+        <button class="menu-btn" data-mode="online"><span>Chơi online</span><small>Tạo phòng hoặc nhập mã 4 ký tự</small></button>
+      </div>
+    </section>
+
+    <section id="onlineScreen" class="screen narrow hidden">
+      <h2>Chơi online</h2>
+      <button id="createRoom" class="primary-btn">Tạo phòng</button>
+      <div class="join-box">
+        <label for="roomInput">Mã phòng 4 ký tự</label>
+        <input id="roomInput" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="AB12">
+        <button id="joinRoom" class="secondary-btn">Vào phòng</button>
+      </div>
+      <p id="onlineStatus" class="status" aria-live="polite">Nhập Supabase URL & Key khi tạo/vào phòng lần đầu.</p>
+      <button id="backHome1" class="text-btn">Quay lại</button>
+    </section>
+
+    <section id="gameScreen" class="screen game-screen hidden">
+      <div class="game-info">
+        <div class="turn-card">
+          <span class="turn-caption" id="modeLabel">OFFLINE · ∞</span>
+          <div id="turnText" class="turn-text"><span class="red">X</span> đến lượt</div>
+        </div>
+        <div id="roomBadge" class="room-badge hidden">PHÒNG <b id="roomCode">----</b></div>
+      </div>
+
+      <div class="board-tools">
+        <span id="gameMessage" class="game-message">X đi trước · Tâm (0, 0)</span>
+        <div class="zoom-tools">
+          <button id="centerBtn" title="Về nước đi cuối" aria-label="Về nước đi cuối">◎</button>
+        </div>
+      </div>
+
+      <div id="boardViewport" class="board-viewport">
+        <canvas id="boardCanvas" aria-label="Bàn cờ caro vô cực"></canvas>
+
+        <div id="drawRequestBox" class="overlay-card hidden" role="dialog" aria-live="assertive">
+          <div class="overlay-title">Đối thủ xin hòa</div>
+          <p class="overlay-sub">Bạn có đồng ý kết thúc ván với kết quả hòa không?</p>
+          <div class="overlay-actions">
+            <button id="acceptDrawBtn" class="primary-btn">Đồng ý hòa</button>
+            <button id="declineDrawBtn" class="secondary-btn">Từ chối</button>
+          </div>
+        </div>
+
+        <div id="resultModal" class="overlay-card hidden" role="dialog" aria-live="assertive">
+          <div id="resultBadge" class="result-badge">KẾT QUẢ</div>
+          <div id="resultTitle" class="result-title">CHIẾN THẮNG</div>
+          <p id="resultDetail" class="result-detail">5 quân liên tiếp trên bàn cờ vô cực</p>
+          <div class="overlay-actions single">
+            <button id="newMatchBtn" class="primary-btn">Ván mới</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="match-controls">
+        <button id="surrenderBtn" class="ghost-action danger">Đầu hàng</button>
+        <button id="drawBtn" class="ghost-action">Xin hòa</button>
+        <button id="undoBtn" class="ghost-action">Đi lại</button>
+      </div>
+
+      <div class="actions">
+        <button id="restartBtn" class="primary-btn">Ván mới</button>
+      </div>
+
+      <p class="gesture-hint">Chạm để đánh · Kéo để trượt · Chụm/mở 2 ngón để zoom</p>
+      <button id="leaveRoom" class="text-btn hidden">Rời phòng</button>
+    </section>
+
+    <footer class="footer">X <span class="red">đỏ</span> · O <span class="blue">xanh</span> · 5 quân liên tiếp thắng</footer>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister())).catch(() => {});
+    }
+
+    const EMPTY = 0, X = 1, O = 2;
+    const DEFAULT_CELL = 36, MIN_CELL = 16, MAX_CELL = 72;
+    const $ = id => document.getElementById(id);
+    const screens = { home: $("homeScreen"), online: $("onlineScreen"), game: $("gameScreen") };
+
+    let cells = new Map();
+    let moves = [];
+    let winLine = null;
+    let turn = X, gameOver = false, mode = "offline", roomCode = "", myMark = null;
+    let drawOfferFrom = null;
+    let lastOutcome = null;
+    let supabaseClient = null, channel = null, onlineBusy = false;
+
+    let cellSize = DEFAULT_CELL;
+    let camC = 0.5, camR = 0.5;
+    let pointers = new Map(), gesture = null, movedDist = 0;
+
+    const viewport = $("boardViewport");
+    const canvas = $("boardCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const keyOf = (r, c) => `${r},${c}`;
+    const getCell = (r, c) => cells.get(keyOf(r, c)) || EMPTY;
+    const setCell = (r, c, v) => {
+      if (v === EMPTY) cells.delete(keyOf(r, c));
+      else cells.set(keyOf(r, c), v);
+    };
+
+    function showScreen(name) {
+      Object.entries(screens).forEach(([k, v]) => v.classList.toggle("hidden", k !== name));
+      $("homeBtn").classList.toggle("hidden", name === "home");
+      if (name === "game") requestAnimationFrame(resizeCanvas);
+    }
+
+    function toast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => t.classList.remove("show"), 2300);
+    }
+
+    function markHTML(m) {
+      return m === X ? '<span class="red">X</span>' : '<span class="blue">O</span>';
+    }
+
+    function syncResultUI() {
+      const modal = $("resultModal");
+      const drawBox = $("drawRequestBox");
+
+      if (!gameOver || !lastOutcome) {
+        modal.classList.add("hidden");
+      } else {
+        modal.classList.remove("hidden");
+        const badge = $("resultBadge");
+        const title = $("resultTitle");
+        badge.textContent = lastOutcome.badge;
+        badge.className = `result-badge ${lastOutcome.type}`;
+        title.textContent = lastOutcome.title;
+        title.className = `result-title ${lastOutcome.type}`;
+        $("resultDetail").textContent = lastOutcome.detail;
+      }
+
+      if (mode === "online" && !gameOver && drawOfferFrom && drawOfferFrom !== myMark) {
+        drawBox.classList.remove("hidden");
+      } else {
+        drawBox.classList.add("hidden");
+      }
+    }
+
+    function updateHUD() {
+      const isOnline = mode === "online";
+      $("undoBtn").classList.toggle("hidden", isOnline);
+      $("surrenderBtn").disabled = gameOver;
+      $("drawBtn").disabled = gameOver || (isOnline && drawOfferFrom === myMark);
+      $("undoBtn").disabled = gameOver || moves.length === 0;
+
+      if (gameOver && lastOutcome) {
+        $("turnText").innerHTML = lastOutcome.title;
+      } else if (isOnline && moves.length === 0) {
+        $("turnText").innerHTML = `${markHTML(X)} đi trước · Ai đánh trước cũng được`;
+      } else {
+        $("turnText").innerHTML = `${markHTML(turn)} đến lượt`;
+      }
+      syncResultUI();
+    }
+
+    function buildOutcomeForViewer(rawOutcome) {
+      if (!rawOutcome) return null;
+      if (rawOutcome.kind === "draw") {
+        return {
+          type: "draw",
+          badge: "HÒA CỜ",
+          title: "HÒA NHAU",
+          detail: rawOutcome.reason || "Hai bên đồng ý kết thúc hòa."
+        };
+      }
+      const winner = rawOutcome.winner;
+      if (mode === "ai") {
+        const playerWon = winner === X;
+        return {
+          type: playerWon ? "win" : "lose",
+          badge: playerWon ? "CHIẾN THẮNG" : "THẤT BẠI",
+          title: playerWon ? "BẠN ĐÃ THẮNG!" : "BẠN ĐÃ THUA!",
+          detail: rawOutcome.reason || (playerWon ? "Bạn đã giành chiến thắng trước máy." : "Máy đã giành chiến thắng ván này.")
+        };
+      }
+      if (mode === "online" && myMark) {
+        const iWon = winner === myMark;
+        return {
+          type: iWon ? "win" : "lose",
+          badge: iWon ? "CHIẾN THẮNG" : "THẤT BẠI",
+          title: iWon ? "CHIẾN THẮNG!" : "THẤT BẠI!",
+          detail: rawOutcome.reason || (iWon ? "Bạn đã giành chiến thắng ván này." : "Bạn đã thua ván này.")
+        };
+      }
+      const markName = winner === X ? "X (Đỏ)" : "O (Xanh)";
+      return {
+        type: "win",
+        badge: "KẾT THÚC VÁN",
+        title: `${markName} THẮNG!`,
+        detail: rawOutcome.reason || `${markName} giành chiến thắng.`
+      };
+    }
+
+    function finishMatch(rawOutcome, fromRemote = false) {
+      gameOver = true;
+      drawOfferFrom = null;
+      lastOutcome = buildOutcomeForViewer(rawOutcome);
+      $("gameMessage").textContent = lastOutcome ? `${lastOutcome.title} · ${lastOutcome.detail}` : "Ván đấu kết thúc";
+      updateHUD();
+      drawBoard();
+      if (!fromRemote) {
+        toast(lastOutcome ? lastOutcome.title : "Kết thúc ván");
+        if (mode === "online") publishState(rawOutcome);
+      }
+    }
+
+    function resizeCanvas() {
+      const rect = viewport.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawBoard();
+    }
+    window.addEventListener("resize", () => {
+      if (!screens.game.classList.contains("hidden")) resizeCanvas();
+    });
+
+    function drawBoard() {
+      const w = viewport.clientWidth;
+      const h = viewport.clientHeight;
+      if (!w || !h) return;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, w, h);
+
+      const halfW = w / 2;
+      const halfH = h / 2;
+
+      const minC = Math.floor(camC - halfW / cellSize) - 1;
+      const maxC = Math.ceil(camC + halfW / cellSize) + 1;
+      const minR = Math.floor(camR - halfH / cellSize) - 1;
+      const maxR = Math.ceil(camR + halfH / cellSize) + 1;
+
+      const originX = halfW + (0 - camC) * cellSize;
+      const originY = halfH + (0 - camR) * cellSize;
+      if (originX + cellSize >= 0 && originX <= w && originY + cellSize >= 0 && originY <= h) {
+        ctx.fillStyle = "#fafafa";
+        ctx.fillRect(originX, originY, cellSize, cellSize);
+      }
+
+      const last = moves.length ? moves[moves.length - 1] : null;
+      if (last) {
+        const lx = halfW + (last.c - camC) * cellSize;
+        const ly = halfH + (last.r - camR) * cellSize;
+        if (lx + cellSize >= 0 && lx <= w && ly + cellSize >= 0 && ly <= h) {
+          ctx.fillStyle = "#f1f5f9";
+          ctx.fillRect(lx, ly, cellSize, cellSize);
+        }
+      }
+
+      if (winLine) {
+        ctx.fillStyle = "#fef3c7";
+        for (const p of winLine) {
+          const wx = halfW + (p.c - camC) * cellSize;
+          const wy = halfH + (p.r - camR) * cellSize;
+          ctx.fillRect(wx, wy, cellSize, cellSize);
+        }
+      }
+
+      ctx.beginPath();
+      ctx.strokeStyle = "#d8d8d8";
+      ctx.lineWidth = 1;
+      for (let c = minC; c <= maxC; c++) {
+        const x = Math.round(halfW + (c - camC) * cellSize) + 0.5;
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+      }
+      for (let r = minR; r <= maxR; r++) {
+        const y = Math.round(halfH + (r - camR) * cellSize) + 0.5;
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = "#bbb";
+      ctx.beginPath();
+      ctx.arc(originX + cellSize / 2, originY + cellSize / 2, Math.max(2, cellSize * 0.06), 0, Math.PI * 2);
+      ctx.fill();
+
+      const pad = cellSize * 0.24;
+      ctx.lineCap = "round";
+      ctx.lineWidth = Math.max(2.2, cellSize * 0.11);
+
+      for (let r = minR; r <= maxR; r++) {
+        for (let c = minC; c <= maxC; c++) {
+          const v = getCell(r, c);
+          if (!v) continue;
+
+          const x = halfW + (c - camC) * cellSize;
+          const y = halfH + (r - camR) * cellSize;
+
+          if (v === X) {
+            ctx.strokeStyle = "#e53935";
+            ctx.beginPath();
+            ctx.moveTo(x + pad, y + pad);
+            ctx.lineTo(x + cellSize - pad, y + cellSize - pad);
+            ctx.moveTo(x + cellSize - pad, y + pad);
+            ctx.lineTo(x + pad, y + cellSize - pad);
+            ctx.stroke();
+          } else {
+            ctx.strokeStyle = "#1976d2";
+            ctx.beginPath();
+            ctx.arc(x + cellSize / 2, y + cellSize / 2, cellSize / 2 - pad, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+      }
+
+      if (winLine && winLine.length >= 2) {
+        const first = winLine[0];
+        const end = winLine[winLine.length - 1];
+        ctx.strokeStyle = first.m === X ? "rgba(229,57,53,0.75)" : "rgba(25,118,210,0.75)";
+        ctx.lineWidth = Math.max(3, cellSize * 0.12);
+        ctx.beginPath();
+        ctx.moveTo(halfW + (first.c + 0.5 - camC) * cellSize, halfH + (first.r + 0.5 - camR) * cellSize);
+        ctx.lineTo(halfW + (end.c + 0.5 - camC) * cellSize, halfH + (end.r + 0.5 - camR) * cellSize);
+        ctx.stroke();
+      }
+    }
+
+    function resetBoard() {
+      cells.clear();
+      moves = [];
+      winLine = null;
+      drawOfferFrom = null;
+      lastOutcome = null;
+      turn = X;
+      gameOver = false;
+      if (mode === "online") myMark = null;
+      $("gameMessage").textContent = "X đi trước · Tâm (0, 0)";
+      updateHUD();
+      centerOn(0, 0, true);
+    }
+
+    function centerOn(r, c, resetScale = false) {
+      if (resetScale) cellSize = DEFAULT_CELL;
+      camR = r + 0.5;
+      camC = c + 0.5;
+      drawBoard();
+    }
+
+    function checkWin(r, c, m) {
+      const dirs = [[1, 0], [0, 1], [1, 1], [1, -1]];
+      for (const [dr, dc] of dirs) {
+        const line = [{ r, c, m }];
+        let rr = r - dr, cc = c - dc;
+        while (getCell(rr, cc) === m) {
+          line.unshift({ r: rr, c: cc, m });
+          rr -= dr; cc -= dc;
+        }
+        rr = r + dr; cc = c + dc;
+        while (getCell(rr, cc) === m) {
+          line.push({ r: rr, c: cc, m });
+          rr += dr; cc += dc;
+        }
+        if (line.length >= 5) return line;
+      }
+      return null;
+    }
+
+    function applyMove(r, c, m, fromRemote = false) {
+      if (gameOver || getCell(r, c) !== EMPTY) return false;
+      setCell(r, c, m);
+      moves.push({ r, c, m });
+      drawOfferFrom = null;
+      turn = m === X ? O : X;
+
+      const won = checkWin(r, c, m);
+      if (won) {
+        winLine = won;
+        const raw = {
+          kind: "win",
+          winner: m,
+          reason: `${m === X ? "X" : "O"} nối đủ 5 quân tại (${r}, ${c})`
+        };
+        finishMatch(raw, fromRemote);
+        return true;
+      }
+
+      $("gameMessage").textContent = `${turn === X ? "X" : "O"} đến lượt · Nước ${moves.length}`;
+      updateHUD();
+      drawBoard();
+      if (mode === "online" && !fromRemote) publishState(null);
+      return true;
+    }
+
+    function play(r, c) {
+      if (gameOver) return;
+      if (mode === "online") {
+        if (onlineBusy) return;
+        // Ai đánh nước đầu tiên của ván mới sẽ tự động là X
+        if (moves.length === 0) {
+          myMark = X;
+          applyMove(r, c, X);
+          return;
+        }
+        // Người còn lại đánh nước thứ 2 sẽ tự động nhận O
+        if (!myMark) {
+          myMark = O;
+        }
+        if (turn !== myMark) { toast("Đang chờ đối thủ đi."); return; }
+        applyMove(r, c, myMark);
+      } else {
+        if (applyMove(r, c, turn) && mode === "ai" && !gameOver && turn === O) {
+          setTimeout(aiMove, 180);
+        }
+      }
+    }
+
+    function undo() {
+      if (!moves.length || gameOver) return;
+      if (mode === "ai" && moves[moves.length - 1].m === O) {
+        const aiLast = moves.pop();
+        setCell(aiLast.r, aiLast.c, EMPTY);
+      }
+      const last = moves.pop();
+      if (!last) return;
+      setCell(last.r, last.c, EMPTY);
+      turn = last.m;
+      gameOver = false;
+      winLine = null;
+      lastOutcome = null;
+      $("gameMessage").textContent = `${turn === X ? "X" : "O"} đến lượt`;
+      updateHUD();
+      drawBoard();
+    }
+
+    function handleSurrender() {
+      if (gameOver) return;
+      if (mode === "online") {
+        const loser = myMark || turn;
+        const winner = loser === X ? O : X;
+        finishMatch({
+          kind: "win",
+          winner,
+          reason: `${loser === X ? "X" : "O"} đã đầu hàng`
+        });
+      } else if (mode === "ai") {
+        finishMatch({
+          kind: "win",
+          winner: O,
+          reason: "Bạn đã đầu hàng"
+        });
+      } else {
+        const winner = turn === X ? O : X;
+        finishMatch({
+          kind: "win",
+          winner,
+          reason: `${turn === X ? "X" : "O"} đầu hàng`
+        });
+      }
+    }
+
+    function handleDrawRequest() {
+      if (gameOver) return;
+      if (mode === "online") {
+        const sender = myMark || X;
+        if (drawOfferFrom === sender) {
+          toast("Đã gửi lời xin hòa, chờ đối thủ phản hồi.");
+          return;
+        }
+        drawOfferFrom = sender;
+        $("gameMessage").textContent = "Đã gửi lời xin hòa, đang chờ đối thủ...";
+        updateHUD();
+        publishState(null);
+        toast("Đã gửi lời xin hòa");
+      } else {
+        finishMatch({
+          kind: "draw",
+          reason: "Hai bên đồng ý hòa ván cờ"
+        });
+      }
+    }
+
+    $("surrenderBtn").onclick = handleSurrender;
+    $("drawBtn").onclick = handleDrawRequest;
+
+    $("acceptDrawBtn").onclick = () => {
+      if (gameOver) return;
+      finishMatch({
+        kind: "draw",
+        reason: "Hai bên đồng ý hòa ván cờ"
+      });
+    };
+
+    $("declineDrawBtn").onclick = () => {
+      drawOfferFrom = null;
+      $("gameMessage").textContent = `Đã từ chối hòa · ${turn === X ? "X" : "O"} đến lượt`;
+      updateHUD();
+      if (mode === "online") {
+        publishState(null);
+        toast("Đã từ chối lời xin hòa");
+      }
+    };
+
+    // Ván mới luôn auto X đi trước, ai đánh trước cũng tính là X
+    function startNewMatch() {
+      if (mode === "online") {
+        myMark = null;
+        const s = emptyState();
+        applyRemoteState(s);
+        publishState(null);
+      } else {
+        resetBoard();
+      }
+    }
+
+    $("newMatchBtn").onclick = startNewMatch;
+    $("restartBtn").onclick = startNewMatch;
+
+    function aiMove() {
+      if (mode !== "ai" || gameOver || turn !== O) return;
+      if (moves.length === 0) {
+        applyMove(0, 0, O);
+        return;
+      }
+
+      const candidateSet = new Set();
+      for (const mv of moves) {
+        for (let dr = -2; dr <= 2; dr++) {
+          for (let dc = -2; dc <= 2; dc++) {
+            const rr = mv.r + dr, cc = mv.c + dc;
+            if (getCell(rr, cc) === EMPTY) candidateSet.add(keyOf(rr, cc));
+          }
+        }
+      }
+
+      let best = null, bestScore = -Infinity;
+      for (const k of candidateSet) {
+        const [r, c] = k.split(",").map(Number);
+        setCell(r, c, O);
+        const atk = scoreMove(r, c, O);
+        setCell(r, c, EMPTY);
+
+        setCell(r, c, X);
+        const def = scoreMove(r, c, X);
+        setCell(r, c, EMPTY);
+
+        let score = atk * 1.1 + def;
+        if (atk >= 100000) score += 500000;
+        else if (def >= 100000) score += 250000;
+
+        score += Math.random() * 0.2;
+        if (score > bestScore) {
+          bestScore = score;
+          best = [r, c];
+        }
+      }
+
+      if (!best) best = [0, 0];
+      applyMove(best[0], best[1], O);
+
+      const w = viewport.clientWidth, h = viewport.clientHeight;
+      const sx = w / 2 + (best[1] + 0.5 - camC) * cellSize;
+      const sy = h / 2 + (best[0] + 0.5 - camR) * cellSize;
+      if (sx < cellSize || sx > w - cellSize || sy < cellSize || sy > h - cellSize) {
+        centerOn(best[0], best[1], false);
+      }
+    }
+
+    function scoreMove(r, c, m) {
+      let score = 0;
+      const dirs = [[1, 0], [0, 1], [1, 1], [1, -1]];
+      for (const [dr, dc] of dirs) {
+        let count = 1, open = 0;
+        for (const s of [-1, 1]) {
+          let rr = r + dr * s, cc = c + dc * s;
+          while (getCell(rr, cc) === m) {
+            count++;
+            rr += dr * s;
+            cc += dc * s;
+          }
+          if (getCell(rr, cc) === EMPTY) open++;
+        }
+        if (count >= 5) score += 100000;
+        else if (count === 4) score += open === 2 ? 25000 : open === 1 ? 6000 : 0;
+        else if (count === 3) score += open === 2 ? 3500 : open === 1 ? 450 : 0;
+        else if (count === 2) score += open === 2 ? 200 : open === 1 ? 40 : 0;
+        else score += open === 2 ? 15 : 3;
+      }
+      return score;
+    }
+
+    function startGame(m) {
+      mode = m;
+      roomCode = "";
+      myMark = null;
+      $("modeLabel").textContent = m === "ai" ? "ĐẤU VỚI MÁY · ∞" : "OFFLINE · ∞";
+      $("roomBadge").classList.add("hidden");
+      $("leaveRoom").classList.add("hidden");
+      showScreen("game");
+      resetBoard();
+    }
+
+    function changeZoom(newSize, focalX = viewport.clientWidth / 2, focalY = viewport.clientHeight / 2) {
+      const clamped = Math.max(MIN_CELL, Math.min(MAX_CELL, newSize));
+      if (clamped === cellSize) return;
+      const w = viewport.clientWidth, h = viewport.clientHeight;
+      const worldC = camC + (focalX - w / 2) / cellSize;
+      const worldR = camR + (focalY - h / 2) / cellSize;
+      cellSize = clamped;
+      camC = worldC - (focalX - w / 2) / cellSize;
+      camR = worldR - (focalY - h / 2) / cellSize;
+      drawBoard();
+    }
+
+    $("centerBtn").onclick = () => {
+      if (moves.length) {
+        const last = moves[moves.length - 1];
+        centerOn(last.r, last.c, false);
+      } else {
+        centerOn(0, 0, false);
+      }
+    };
+
+    function distance(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+    function midpoint(a, b) { return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; }
+
+    viewport.addEventListener("pointerdown", e => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      viewport.setPointerCapture(e.pointerId);
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (pointers.size === 1) {
+        movedDist = 0;
+        gesture = { type: "pan", x: e.clientX, y: e.clientY, camC, camR };
+      } else if (pointers.size === 2) {
+        movedDist = 999;
+        const pts = [...pointers.values()];
+        const rect = viewport.getBoundingClientRect();
+        const mid = midpoint(pts[0], pts[1]);
+        gesture = {
+          type: "pinch",
+          dist: distance(pts[0], pts[1]),
+          cellSize,
+          fx: mid.x - rect.left,
+          fy: mid.y - rect.top
+        };
+      }
+    });
+
+    viewport.addEventListener("pointermove", e => {
+      if (!pointers.has(e.pointerId)) return;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (pointers.size === 2 && gesture?.type === "pinch") {
+        const pts = [...pointers.values()];
+        const scale = distance(pts[0], pts[1]) / Math.max(1, gesture.dist);
+        changeZoom(gesture.cellSize * scale, gesture.fx, gesture.fy);
+      } else if (pointers.size === 1 && gesture?.type === "pan") {
+        const dx = e.clientX - gesture.x;
+        const dy = e.clientY - gesture.y;
+        movedDist = Math.max(movedDist, Math.hypot(dx, dy));
+        camC = gesture.camC - dx / cellSize;
+        camR = gesture.camR - dy / cellSize;
+        drawBoard();
+      }
+    });
+
+    function endPointer(e) {
+      const wasTap = pointers.size === 1 && gesture?.type === "pan" && movedDist < 8;
+      pointers.delete(e.pointerId);
+
+      if (wasTap) {
+        const rect = viewport.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        const c = Math.floor(camC + (px - rect.width / 2) / cellSize);
+        const r = Math.floor(camR + (py - rect.height / 2) / cellSize);
+        play(r, c);
+      }
+
+      if (pointers.size === 0) {
+        gesture = null;
+      } else if (pointers.size === 1) {
+        const p = [...pointers.values()][0];
+        gesture = { type: "pan", x: p.x, y: p.y, camC, camR };
+      }
+    }
+
+    viewport.addEventListener("pointerup", endPointer);
+    viewport.addEventListener("pointercancel", endPointer);
+    viewport.addEventListener("wheel", e => {
+      e.preventDefault();
+      const rect = viewport.getBoundingClientRect();
+      changeZoom(cellSize * (e.deltaY < 0 ? 1.12 : 0.88), e.clientX - rect.left, e.clientY - rect.top);
+    }, { passive: false });
+
+    $("homeBtn").onclick = () => { if (mode === "online" && channel) leaveOnline(); showScreen("home"); };
+    $("backHome1").onclick = () => showScreen("home");
+    document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => {
+      const m = b.dataset.mode;
+      if (m === "online") { showScreen("online"); return; }
+      startGame(m);
+    });
+    $("undoBtn").onclick = undo;
+    $("leaveRoom").onclick = () => { leaveOnline(); showScreen("home"); };
+    $("roomInput").addEventListener("input", e => e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4));
+
+    function emptyState() {
+      return {
+        moves: [],
+        turn: X,
+        gameOver: false,
+        winLine: null,
+        drawOfferFrom: null,
+        rawOutcome: null,
+        message: "X đi trước"
+      };
+    }
+
+    function getState(rawOutcome = null) {
+      return {
+        moves,
+        turn,
+        gameOver,
+        winLine,
+        drawOfferFrom,
+        rawOutcome,
+        message: $("gameMessage").textContent
+      };
+    }
+
+    function applyRemoteState(s) {
+      if (!s || !Array.isArray(s.moves)) return;
+      cells.clear();
+      moves = s.moves;
+      for (const mv of moves) setCell(mv.r, mv.c, mv.m);
+
+      // Khi đối thủ reset ván mới (moves rỗng), xóa vai trò cũ để bên nào đánh trước cũng nhận X
+      if (moves.length === 0 && !s.gameOver) {
+        myMark = null;
+      } else if (moves.length > 0 && !myMark) {
+        // Đối thủ đã đánh X trước -> mình tự động nhận O
+        myMark = O;
+      }
+
+      turn = s.turn || X;
+      gameOver = !!s.gameOver;
+      winLine = s.winLine || null;
+      drawOfferFrom = s.drawOfferFrom || null;
+      lastOutcome = gameOver ? buildOutcomeForViewer(s.rawOutcome || { kind: "draw", reason: "Ván đấu đã kết thúc" }) : null;
+      $("gameMessage").textContent = s.message || "X đi trước";
+      updateHUD();
+      drawBoard();
+    }
+
+    function supa() {
+      const url = localStorage.getItem("caro_supabase_url"), key = localStorage.getItem("caro_supabase_key");
+      if (!url || !key) {
+        const u = prompt("Dán Supabase Project URL:");
+        if (!u) return null;
+        const k = prompt("Dán Supabase anon/public key:");
+        if (!k) return null;
+        localStorage.setItem("caro_supabase_url", u.trim());
+        localStorage.setItem("caro_supabase_key", k.trim());
+      }
+      try {
+        supabaseClient = window.supabase.createClient(localStorage.getItem("caro_supabase_url"), localStorage.getItem("caro_supabase_key"));
+        return supabaseClient;
+      } catch (e) {
+        toast("Thông tin Supabase không hợp lệ.");
+        return null;
+      }
+    }
+
+    function randomCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let s = "";
+      for (let i = 0; i < 4; i++) s += chars[Math.floor(Math.random() * chars.length)];
+      return s;
+    }
+
+    async function createOnline() {
+      const db = supa(); if (!db) return;
+      $("onlineStatus").textContent = "Đang tạo phòng...";
+      const state = emptyState(); let code;
+      for (let i = 0; i < 8; i++) {
+        code = randomCode();
+        const { error } = await db.from("caro_rooms").insert({ code, state });
+        if (!error) break;
+        if (i === 7) { $("onlineStatus").textContent = "Không tạo được phòng. Kiểm tra bảng và quyền Supabase."; return; }
+      }
+      enterRoom(code, state);
+    }
+
+    async function joinOnline() {
+      const code = $("roomInput").value.trim();
+      if (code.length !== 4) { toast("Nhập đủ mã phòng 4 ký tự."); return; }
+      const db = supa(); if (!db) return;
+      $("onlineStatus").textContent = "Đang tìm phòng...";
+      const { data, error } = await db.from("caro_rooms").select("code,state").eq("code", code).maybeSingle();
+      if (error || !data) { $("onlineStatus").textContent = "Không tìm thấy phòng. Kiểm tra mã và thử lại."; return; }
+      enterRoom(code, data.state);
+    }
+
+    function enterRoom(code, state) {
+      roomCode = code; myMark = null; mode = "online";
+      $("modeLabel").textContent = "ONLINE · ∞";
+      $("roomCode").textContent = code;
+      $("roomBadge").classList.remove("hidden");
+      $("leaveRoom").classList.remove("hidden");
+      showScreen("game");
+      applyRemoteState(state);
+      centerOn(0, 0, true);
+
+      channel = supabaseClient.channel("caro-" + code)
+        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "caro_rooms", filter: "code=eq." + code }, payload => {
+          if (payload.new?.state) applyRemoteState(payload.new.state);
+        })
+        .subscribe(status => { if (status === "SUBSCRIBED") toast(`Đã vào phòng ${code}`); });
+    }
+
+    async function publishState(rawOutcome = null) {
+      if (!supabaseClient || !roomCode) return;
+      onlineBusy = true;
+      const { error } = await supabaseClient.from("caro_rooms").update({
+        state: getState(rawOutcome),
+        updated_at: new Date().toISOString()
+      }).eq("code", roomCode);
+      onlineBusy = false;
+      if (error) toast("Chưa đồng bộ được. Kiểm tra kết nối mạng.");
+    }
+
+    async function leaveOnline() {
+      if (channel && supabaseClient) { await supabaseClient.removeChannel(channel); channel = null; }
+      roomCode = ""; myMark = null;
+    }
+
+    $("createRoom").onclick = createOnline;
+    $("joinRoom").onclick = joinOnline;
+
+    updateHUD();
+  </script>
+</body>
+</html>
